@@ -18345,6 +18345,26 @@ _as3dCleanup = () => {
                   <label class="text-[10px] text-cyan-200/85">❄️ Кейсы (Фаза 2)</label>
                   <input id="asPromoNyCases2" type="number" min="0" value="0" class="mt-0.5 w-full bg-[#0a0612] border border-cyan-400/25 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
                 </div>
+                <div>
+                  <label class="text-[10px] text-fuchsia-200/90">🤖 Модель AngelAi</label>
+                  <select id="asPromoAiModel" class="mt-0.5 w-full bg-[#0a0612] border border-fuchsia-400/30 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
+                    <option value="">Без AngelAi</option>
+                    <option value="eclipse">🪐 AngelAi Eclipse ∞</option>
+                    <option value="angel_frost_ny">❄️ 𝐀𝐧𝐠𝐞𝐥𝐀𝐈 𝐍𝐄𝐖𝐘𝐄𝐀𝐑𝐒</option>
+                    <option value="kernel">⌘ AngelAi Kernel</option>
+                    <option value="apex">👑 AngelAi Apex</option>
+                    <option value="flash">🚀 AngelAi Flash</option>
+                    <option value="nova">⚡ AngelAi Nova</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-fuchsia-200/90">Срок AngelAi</label>
+                  <select id="asPromoAiDays" class="mt-0.5 w-full bg-[#0a0612] border border-fuchsia-400/30 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
+                    <option value="0" selected>Навсегда ∞</option>
+                    <option value="7">7 дней</option>
+                    <option value="30">30 дней</option>
+                  </select>
+                </div>
                 <div class="col-span-2">
                   <label class="text-[10px] text-purple-200/75">Выдать значок / роль (галочку)</label>
                   <select id="asPromoRole" class="mt-0.5 w-full bg-[#0a0612] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
@@ -18400,7 +18420,7 @@ _as3dCleanup = () => {
                         ${badgePreview}
                       </div>
                       <div class="text-[11px] text-purple-200/85">
-                        ${p.coins ? `+${p.coins} ✦ ` : ""}${p.stars ? `+${p.stars} ★ ` : ""}${p.eventCoins ? `+${p.eventCoins} 🎄 ` : ""}${p.nyCases1 ? `+${p.nyCases1} кейс(Ф1) ` : ""}${p.nyCases2 ? `+${p.nyCases2} кейс(Ф2) ` : ""}${p.premiumPlan ? `👑 ${esc(p.premiumPlan.toUpperCase())}` : ""}
+                        ${p.coins ? `+${p.coins} ✦ ` : ""}${p.stars ? `+${p.stars} ★ ` : ""}${p.eventCoins ? `+${p.eventCoins} 🎄 ` : ""}${p.nyCases1 ? `+${p.nyCases1} кейс(Ф1) ` : ""}${p.nyCases2 ? `+${p.nyCases2} кейс(Ф2) ` : ""}${p.premiumPlan ? `👑 ${esc(p.premiumPlan.toUpperCase())} ` : ""}${p.aiModel ? `🤖 ${esc(p.aiModel === "eclipse" ? "AngelAi Eclipse ∞" : p.aiModel === "angel_frost_ny" ? "𝐀𝐧𝐠𝐞𝐥𝐀𝐈 𝐍𝐄𝐖𝐘𝐄𝐀𝐑𝐒" : "AngelAi " + p.aiModel)} (${p.aiDays > 0 ? p.aiDays + " дн." : "∞"})` : ""}
                       </div>
                       <div class="text-[10px] text-amber-200/85">
                         ⏳ ${left} • Использовано: <b>${used} / ${lim}</b>
@@ -18433,12 +18453,14 @@ _as3dCleanup = () => {
           nyCases2: Math.max(0, Number((document.getElementById("asPromoNyCases2") || {}).value || 0)),
           roleBadge: (document.getElementById("asPromoRole") || {}).value || "",
           premiumPlan: (document.getElementById("asPromoPrem") || {}).value || "",
+          aiModel: (document.getElementById("asPromoAiModel") || {}).value || "",
+          aiDays: Math.max(0, Number((document.getElementById("asPromoAiDays") || {}).value || 0)),
           maxUses: Math.max(0, Number((document.getElementById("asPromoMaxUses") || {}).value || 0)),
           usedBy: [],
           createdAt: Date.now(),
           expiresAt: hours > 0 ? Date.now() + hours * 3600 * 1000 : 0,
         };
-        if (!promo.coins && !promo.stars && !promo.eventCoins && !promo.nyCases1 && !promo.nyCases2 && !promo.roleBadge && !promo.premiumPlan) {
+        if (!promo.coins && !promo.stars && !promo.eventCoins && !promo.nyCases1 && !promo.nyCases2 && !promo.roleBadge && !promo.premiumPlan && !promo.aiModel) {
           return showToast("Добавьте хотя бы одну награду в промокод!", "error");
         }
         state.promoCodes.unshift(promo);
@@ -18505,6 +18527,17 @@ _as3dCleanup = () => {
         if (p.nyCases2) { user.ny2FreeCases = (user.ny2FreeCases || 0) + p.nyCases2; parts.push(`+${p.nyCases2} ❄️ кейс Ф2`); }
         if (p.roleBadge) { user.roleBadge = p.roleBadge; parts.push("значок роли"); }
         if (p.premiumPlan) { user.premiumPlan = p.premiumPlan; user.premiumActive = true; parts.push(`Premium ${p.premiumPlan}`); }
+        if (p.aiModel) {
+          if (!user.unlockedAiModels || typeof user.unlockedAiModels !== "object") user.unlockedAiModels = {};
+          const days = Number(p.aiDays || 0);
+          if (p.aiModel === "angel_frost_ny") {
+            if (days > 0) user.nyAiTrialUntil = Math.max(Number(user.nyAiTrialUntil || 0), Date.now()) + days * 24 * 60 * 60 * 1000;
+            else user.nyAiPermanent = true;
+          }
+          user.unlockedAiModels[p.aiModel] = days > 0 ? (Math.max(Number(user.unlockedAiModels[p.aiModel] || 0), Date.now()) + days * 24 * 60 * 60 * 1000) : true;
+          const aiLabel = p.aiModel === "eclipse" ? "AngelAi Eclipse ∞" : p.aiModel === "angel_frost_ny" ? "𝐀𝐧𝐠𝐞𝐥𝐀𝐈 𝐍𝐄𝐖𝐘𝐄𝐀𝐑𝐒" : ("AngelAi " + p.aiModel);
+          parts.push(`${aiLabel} (${days > 0 ? days + " дн." : "навсегда"})`);
+        }
 
         p.usedBy.push(user.id);
         saveState();
